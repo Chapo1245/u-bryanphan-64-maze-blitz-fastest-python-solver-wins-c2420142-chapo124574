@@ -124,8 +124,14 @@ def solve(data):
 
 
 def main():
-    in_dir = sys.argv[1] if len(sys.argv) > 1 else "/input"
-    out_dir = sys.argv[2] if len(sys.argv) > 2 else "/output"
+    # The server mounts the case at /input and /output. The kit's process
+    # driver (grade-local --driver process) instead hands the same mounts
+    # over as MAKEFUN_INPUT_DIR / MAKEFUN_OUTPUT_DIR, so honour those
+    # when set; explicit argv dirs (local testing) win over both.
+    in_dir = sys.argv[1] if len(sys.argv) > 1 else os.environ.get(
+        "MAKEFUN_INPUT_DIR", "/input")
+    out_dir = sys.argv[2] if len(sys.argv) > 2 else os.environ.get(
+        "MAKEFUN_OUTPUT_DIR", "/output")
     name = os.listdir(in_dir)[0]
     with open(os.path.join(in_dir, name), "rb") as f:
         data = f.read()
